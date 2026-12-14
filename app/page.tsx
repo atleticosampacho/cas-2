@@ -27,9 +27,21 @@ export default async function Home() {
         supabase.from('fixtures').select(select).eq('competition','youth').in('status',['scheduled','postponed']).order('kickoff_at',{ascending:true,nullsFirst:false}).order('round_number').limit(1).maybeSingle(),
         supabase.from('fixtures').select(select).eq('competition','first_division').eq('status','played').order('kickoff_at',{ascending:false}).limit(1).maybeSingle()
       ]);
-      firstNext = nextFirst.data as Fixture | undefined;
-      youthNext = nextYouth.data as Fixture | undefined;
-      firstLast = lastFirst.data as Fixture | undefined;
+      firstNext = nextFirst.data ? ({
+  ...nextFirst.data,
+  home_team: Array.isArray(nextFirst.data.home_team) ? nextFirst.data.home_team[0] ?? null : nextFirst.data.home_team,
+  away_team: Array.isArray(nextFirst.data.away_team) ? nextFirst.data.away_team[0] ?? null : nextFirst.data.away_team
+} as unknown as Fixture) : undefined;
+youthNext = nextYouth.data ? ({
+  ...nextYouth.data,
+  home_team: Array.isArray(nextYouth.data.home_team) ? nextYouth.data.home_team[0] ?? null : nextYouth.data.home_team,
+  away_team: Array.isArray(nextYouth.data.away_team) ? nextYouth.data.away_team[0] ?? null : nextYouth.data.away_team
+} as unknown as Fixture) : undefined;
+     firstLast = lastFirst.data ? ({
+  ...lastFirst.data,
+  home_team: Array.isArray(lastFirst.data.home_team) ? lastFirst.data.home_team[0] ?? null : lastFirst.data.home_team,
+  away_team: Array.isArray(lastFirst.data.away_team) ? lastFirst.data.away_team[0] ?? null : lastFirst.data.away_team
+} as unknown as Fixture) : undefined;
       loadError = Boolean(nextFirst.error || nextYouth.error || lastFirst.error);
     } catch { loadError = true; }
   }
